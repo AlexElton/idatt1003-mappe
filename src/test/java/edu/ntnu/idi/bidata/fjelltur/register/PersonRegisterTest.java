@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.ntnu.idi.bidata.fjelltur.model.Person;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -28,12 +27,7 @@ import org.junit.jupiter.api.Test;
 class PersonRegisterTest {
 
   /** The register under test. */
-  private PersonRegister register;
-
-  @BeforeEach
-  void setUp() {
-    register = new PersonRegister();
-  }
+  private final PersonRegister register = new PersonRegister();
 
   @Test
   @DisplayName("Adding a person increases the number of persons")
@@ -69,13 +63,15 @@ class PersonRegisterTest {
   @Test
   @DisplayName("Adding a null person throws NullPointerException")
   void addingNullPersonThrows() {
-    assertThrows(NullPointerException.class, () -> register.addPerson(null));
+    NullPointerException exception =
+        assertThrows(NullPointerException.class, () -> register.addPerson(null));
+    assertEquals("Person must not be null", exception.getMessage());
   }
 
   @Test
   @DisplayName("Adding the same person twice returns false and does not duplicate")
   void addingSamePersonTwiceDoesNotDuplicate() {
-    register.addPerson(new Person("Alex"));
+    assertTrue(register.addPerson(new Person("Alex")));
 
     assertFalse(register.addPerson(new Person("alex")));
     assertEquals(1, register.getNumberOfPersons());
@@ -84,13 +80,17 @@ class PersonRegisterTest {
   @Test
   @DisplayName("Finding a person with null name throws NullPointerException")
   void findingPersonWithNullNameThrows() {
-    assertThrows(NullPointerException.class, () -> register.findPersonByName(null));
+    NullPointerException exception =
+        assertThrows(NullPointerException.class, () -> register.findPersonByName(null));
+    assertEquals("Name must not be null", exception.getMessage());
   }
 
   @Test
   @DisplayName("Finding a person with blank name throws IllegalArgumentException")
   void findingPersonWithBlankNameThrows() {
-    assertThrows(IllegalArgumentException.class, () -> register.findPersonByName("  "));
+    IllegalArgumentException exception =
+        assertThrows(IllegalArgumentException.class, () -> register.findPersonByName("  "));
+    assertEquals("Name must not be blank", exception.getMessage());
   }
 
   @Test

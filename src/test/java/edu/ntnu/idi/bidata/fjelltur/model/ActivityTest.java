@@ -3,12 +3,12 @@ package edu.ntnu.idi.bidata.fjelltur.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -38,19 +38,14 @@ import org.junit.jupiter.api.Test;
 class ActivityTest {
 
   /** A valid logger used by most tests. */
-  private Person logger;
+  private final Person logger = new Person("Alex");
 
   /** A valid registration time used by most tests. */
-  private LocalDateTime registeredAt;
-
-  @BeforeEach
-  void setUp() {
-    logger = new Person("Alex");
-    registeredAt = LocalDateTime.of(2026, 10, 1, 12, 0);
-  }
+  private final LocalDateTime registeredAt = LocalDateTime.of(2026, 10, 1, 12, 0);
 
   @Nested
   @DisplayName("Positive tests")
+  @SuppressWarnings("unused")
   class PositiveTests {
 
     @Test
@@ -203,49 +198,57 @@ class ActivityTest {
 
   @Nested
   @DisplayName("Negative tests")
+  @SuppressWarnings("unused")
   class NegativeTests {
 
     @Test
     @DisplayName("Creating an activity with null logger throws NullPointerException")
     void creatingActivityWithNullLoggerThrows() {
-      assertThrows(NullPointerException.class,
+      NullPointerException exception = assertThrows(NullPointerException.class,
           () -> new Activity(null, Activity.TYPE_MOUNTAIN_HIKE, "Title", "Description", registeredAt));
+      assertEquals("Logger must not be null", exception.getMessage());
     }
 
     @Test
     @DisplayName("Creating an activity with null registration time throws NullPointerException")
     void creatingActivityWithNullTimeThrows() {
-      assertThrows(NullPointerException.class,
+      NullPointerException exception = assertThrows(NullPointerException.class,
           () -> new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE, "Title", "Description", null));
+      assertEquals("Registration time must not be null", exception.getMessage());
     }
 
     @Test
     @DisplayName("Creating an activity with blank title throws IllegalArgumentException")
     void creatingActivityWithBlankTitleThrows() {
-      assertThrows(IllegalArgumentException.class,
+      IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
           () -> new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE, "   ", "Description", registeredAt));
+      assertEquals("Title must not be blank", exception.getMessage());
     }
 
     @Test
     @DisplayName("Creating an activity with null title throws NullPointerException")
     void creatingActivityWithNullTitleThrows() {
-      assertThrows(NullPointerException.class,
+      NullPointerException exception = assertThrows(NullPointerException.class,
           () -> new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE, null,
               "Description", registeredAt));
+      assertEquals("Title must not be null", exception.getMessage());
     }
 
     @Test
     @DisplayName("Creating an activity with an unknown type throws IllegalArgumentException")
     void creatingActivityWithUnknownTypeThrows() {
-      assertThrows(IllegalArgumentException.class,
+      IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
           () -> new Activity(logger, "Space walk", "Title", "Description", registeredAt));
+      assertEquals("Type must be one of: Mountain hike, Glacier hike, Summit trip",
+          exception.getMessage());
     }
 
     @Test
     @DisplayName("Creating an activity with null type throws NullPointerException")
     void creatingActivityWithNullTypeThrows() {
-      assertThrows(NullPointerException.class,
+      NullPointerException exception = assertThrows(NullPointerException.class,
           () -> new Activity(logger, null, "Title", "Description", registeredAt));
+      assertEquals("Type must not be null", exception.getMessage());
     }
 
     @Test
@@ -254,7 +257,10 @@ class ActivityTest {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE,
           "Title", "Description", registeredAt);
 
-      assertThrows(IllegalArgumentException.class, () -> activity.setType("Skiing"));
+      IllegalArgumentException exception =
+          assertThrows(IllegalArgumentException.class, () -> activity.setType("Skiing"));
+      assertEquals("Type must be one of: Mountain hike, Glacier hike, Summit trip",
+          exception.getMessage());
     }
 
     @Test
@@ -263,7 +269,9 @@ class ActivityTest {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE,
           "Title", "Description", registeredAt);
 
-      assertThrows(NullPointerException.class, () -> activity.setType(null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> activity.setType(null));
+      assertEquals("Type must not be null", exception.getMessage());
     }
 
     @Test
@@ -272,8 +280,12 @@ class ActivityTest {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE,
           "Title", "Description", registeredAt);
 
-      assertThrows(IllegalArgumentException.class, () -> activity.setDurationMinutes(0));
-      assertThrows(IllegalArgumentException.class, () -> activity.setDurationMinutes(-30));
+      IllegalArgumentException zeroException =
+          assertThrows(IllegalArgumentException.class, () -> activity.setDurationMinutes(0));
+      assertEquals("Duration must be positive", zeroException.getMessage());
+      IllegalArgumentException negativeException =
+          assertThrows(IllegalArgumentException.class, () -> activity.setDurationMinutes(-30));
+      assertEquals("Duration must be positive", negativeException.getMessage());
     }
 
     @Test
@@ -282,8 +294,12 @@ class ActivityTest {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE,
           "Title", "Description", registeredAt);
 
-      assertThrows(IllegalArgumentException.class, () -> activity.setDistanceKm(0));
-      assertThrows(IllegalArgumentException.class, () -> activity.setDistanceKm(-5.5));
+      IllegalArgumentException zeroException =
+          assertThrows(IllegalArgumentException.class, () -> activity.setDistanceKm(0));
+      assertEquals("Distance must be a positive, finite number", zeroException.getMessage());
+      IllegalArgumentException negativeException =
+          assertThrows(IllegalArgumentException.class, () -> activity.setDistanceKm(-5.5));
+      assertEquals("Distance must be a positive, finite number", negativeException.getMessage());
     }
 
     @Test
@@ -292,9 +308,12 @@ class ActivityTest {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE,
           "Title", "Description", registeredAt);
 
-      assertThrows(IllegalArgumentException.class, () -> activity.setDistanceKm(Double.NaN));
-      assertThrows(IllegalArgumentException.class,
+      IllegalArgumentException nanException =
+          assertThrows(IllegalArgumentException.class, () -> activity.setDistanceKm(Double.NaN));
+      assertEquals("Distance must be a positive, finite number", nanException.getMessage());
+      IllegalArgumentException infiniteException = assertThrows(IllegalArgumentException.class,
           () -> activity.setDistanceKm(Double.POSITIVE_INFINITY));
+      assertEquals("Distance must be a positive, finite number", infiniteException.getMessage());
     }
 
     @Test
@@ -303,9 +322,15 @@ class ActivityTest {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE,
           "Title", "Description", registeredAt);
 
-      assertThrows(IllegalArgumentException.class, () -> activity.setRating(0));
-      assertThrows(IllegalArgumentException.class, () -> activity.setRating(6));
-      assertThrows(IllegalArgumentException.class, () -> activity.setRating(-1));
+      IllegalArgumentException zeroException =
+          assertThrows(IllegalArgumentException.class, () -> activity.setRating(0));
+      assertEquals("Rating must be between 1 and 5", zeroException.getMessage());
+      IllegalArgumentException tooHighException =
+          assertThrows(IllegalArgumentException.class, () -> activity.setRating(6));
+      assertEquals("Rating must be between 1 and 5", tooHighException.getMessage());
+      IllegalArgumentException negativeException =
+          assertThrows(IllegalArgumentException.class, () -> activity.setRating(-1));
+      assertEquals("Rating must be between 1 and 5", negativeException.getMessage());
     }
 
     @Test
@@ -314,7 +339,9 @@ class ActivityTest {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE,
           "Title", "Description", registeredAt);
 
-      assertThrows(NullPointerException.class, () -> activity.setLocation(null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> activity.setLocation(null));
+      assertEquals("Location must not be null", exception.getMessage());
     }
 
     @Test
@@ -323,7 +350,9 @@ class ActivityTest {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE,
           "Title", "Description", registeredAt);
 
-      assertThrows(IllegalArgumentException.class, () -> activity.setLocation("   "));
+      IllegalArgumentException exception =
+          assertThrows(IllegalArgumentException.class, () -> activity.setLocation("   "));
+      assertEquals("Location must not be blank", exception.getMessage());
     }
 
     @Test
@@ -331,7 +360,9 @@ class ActivityTest {
     void settingBlankTitleThrows() {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE, "Title", "Description", registeredAt);
 
-      assertThrows(IllegalArgumentException.class, () -> activity.setTitle("  "));
+      IllegalArgumentException exception =
+          assertThrows(IllegalArgumentException.class, () -> activity.setTitle("  "));
+      assertEquals("Title must not be blank", exception.getMessage());
     }
 
     @Test
@@ -339,7 +370,9 @@ class ActivityTest {
     void settingNullDescriptionThrows() {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE, "Title", "Description", registeredAt);
 
-      assertThrows(NullPointerException.class, () -> activity.setDescription(null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> activity.setDescription(null));
+      assertEquals("Description must not be null", exception.getMessage());
     }
 
     @Test
@@ -347,7 +380,9 @@ class ActivityTest {
     void sharingWithNullPersonThrows() {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE, "Title", "Description", registeredAt);
 
-      assertThrows(NullPointerException.class, () -> activity.shareWith((Person) null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> activity.shareWith((Person) null));
+      assertEquals("Person to share with must not be null", exception.getMessage());
     }
 
     @Test
@@ -355,7 +390,9 @@ class ActivityTest {
     void sharingWithNullGroupThrows() {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE, "Title", "Description", registeredAt);
 
-      assertThrows(NullPointerException.class, () -> activity.shareWith((Group) null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> activity.shareWith((Group) null));
+      assertEquals("Group to share with must not be null", exception.getMessage());
     }
 
     @Test
@@ -375,8 +412,9 @@ class ActivityTest {
     void sharedWithListIsUnmodifiable() {
       Activity activity = new Activity(logger, Activity.TYPE_MOUNTAIN_HIKE, "Title", "Description", registeredAt);
 
-      assertThrows(UnsupportedOperationException.class,
+      UnsupportedOperationException exception = assertThrows(UnsupportedOperationException.class,
           () -> activity.getSharedWith().add(new Person("Nora")));
+      assertNotNull(exception);
     }
   }
 

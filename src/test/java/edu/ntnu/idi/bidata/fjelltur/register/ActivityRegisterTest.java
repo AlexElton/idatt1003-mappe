@@ -2,6 +2,7 @@ package edu.ntnu.idi.bidata.fjelltur.register;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -11,7 +12,6 @@ import edu.ntnu.idi.bidata.fjelltur.model.Person;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -37,22 +37,14 @@ import org.junit.jupiter.api.Test;
 class ActivityRegisterTest {
 
   /** The register under test. */
-  private ActivityRegister register;
+  private final ActivityRegister register = new ActivityRegister();
 
   /** Loggers used in the test fixtures. */
-  private Person alex;
+  private final Person alex = new Person("Alex");
 
-  private Person nora;
+  private final Person nora = new Person("Nora");
 
-  private Person jonas;
-
-  @BeforeEach
-  void setUp() {
-    register = new ActivityRegister();
-    alex = new Person("Alex");
-    nora = new Person("Nora");
-    jonas = new Person("Jonas");
-  }
+  private final Person jonas = new Person("Jonas");
 
   /**
    * Creates a valid activity with the given logger and registration time.
@@ -68,6 +60,7 @@ class ActivityRegisterTest {
 
   @Nested
   @DisplayName("Positive tests")
+  @SuppressWarnings("unused")
   class PositiveTests {
 
     @Test
@@ -217,18 +210,23 @@ class ActivityRegisterTest {
 
   @Nested
   @DisplayName("Negative tests")
+  @SuppressWarnings("unused")
   class NegativeTests {
 
     @Test
     @DisplayName("Adding a null activity throws NullPointerException")
     void addingNullActivityThrows() {
-      assertThrows(NullPointerException.class, () -> register.addActivity(null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> register.addActivity(null));
+      assertEquals("Activity must not be null", exception.getMessage());
     }
 
     @Test
     @DisplayName("Removing a null activity throws NullPointerException")
     void removingNullActivityThrows() {
-      assertThrows(NullPointerException.class, () -> register.removeActivity(null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> register.removeActivity(null));
+      assertEquals("Activity must not be null", exception.getMessage());
     }
 
     @Test
@@ -242,58 +240,74 @@ class ActivityRegisterTest {
     @Test
     @DisplayName("Searching with null date throws NullPointerException")
     void searchingWithNullDateThrows() {
-      assertThrows(NullPointerException.class, () -> register.findActivitiesOnDate(null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> register.findActivitiesOnDate(null));
+      assertEquals("Date must not be null", exception.getMessage());
     }
 
     @Test
     @DisplayName("Searching with null from-date throws NullPointerException")
     void searchingWithNullFromDateThrows() {
-      assertThrows(NullPointerException.class,
+      NullPointerException exception = assertThrows(NullPointerException.class,
           () -> register.findActivitiesInDateRange(null, LocalDate.of(2026, 10, 1)));
+      assertEquals("From-date must not be null", exception.getMessage());
     }
 
     @Test
     @DisplayName("Searching with from-date after to-date throws IllegalArgumentException")
     void searchingWithFromDateAfterToDateThrows() {
-      assertThrows(IllegalArgumentException.class,
+      IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
           () -> register.findActivitiesInDateRange(
               LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 1)));
+      assertEquals("From-date must not be after to-date", exception.getMessage());
     }
 
     @Test
     @DisplayName("Searching with null logger throws NullPointerException")
     void searchingWithNullLoggerThrows() {
-      assertThrows(NullPointerException.class, () -> register.findActivitiesByLogger(null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> register.findActivitiesByLogger(null));
+      assertEquals("Logger must not be null", exception.getMessage());
     }
 
     @Test
     @DisplayName("Searching with null word throws NullPointerException")
     void searchingWithNullWordThrows() {
-      assertThrows(NullPointerException.class, () -> register.findActivitiesByWord(null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> register.findActivitiesByWord(null));
+      assertEquals("Search word must not be null", exception.getMessage());
     }
 
     @Test
     @DisplayName("Searching with blank word throws IllegalArgumentException")
     void searchingWithBlankWordThrows() {
-      assertThrows(IllegalArgumentException.class, () -> register.findActivitiesByWord("   "));
+      IllegalArgumentException exception =
+          assertThrows(IllegalArgumentException.class, () -> register.findActivitiesByWord("   "));
+      assertEquals("Search word must not be blank", exception.getMessage());
     }
 
     @Test
     @DisplayName("Searching with null type throws NullPointerException")
     void searchingWithNullTypeThrows() {
-      assertThrows(NullPointerException.class, () -> register.findActivitiesByType(null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> register.findActivitiesByType(null));
+      assertEquals("Type must not be null", exception.getMessage());
     }
 
     @Test
     @DisplayName("Searching with blank type throws IllegalArgumentException")
     void searchingWithBlankTypeThrows() {
-      assertThrows(IllegalArgumentException.class, () -> register.findActivitiesByType("  "));
+      IllegalArgumentException exception =
+          assertThrows(IllegalArgumentException.class, () -> register.findActivitiesByType("  "));
+      assertEquals("Type must not be blank", exception.getMessage());
     }
 
     @Test
     @DisplayName("Searching with null person for shared activities throws")
     void searchingSharedWithNullPersonThrows() {
-      assertThrows(NullPointerException.class, () -> register.findActivitiesSharedWith(null));
+      NullPointerException exception =
+          assertThrows(NullPointerException.class, () -> register.findActivitiesSharedWith(null));
+      assertEquals("Person must not be null", exception.getMessage());
     }
 
     @Test
@@ -310,7 +324,9 @@ class ActivityRegisterTest {
 
       List<Activity> activities = register.getAllActivitiesSortedByDate();
 
-      assertThrows(UnsupportedOperationException.class, () -> activities.clear());
+      UnsupportedOperationException exception =
+          assertThrows(UnsupportedOperationException.class, () -> activities.clear());
+      assertNotNull(exception);
     }
   }
 }

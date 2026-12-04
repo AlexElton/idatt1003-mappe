@@ -30,13 +30,17 @@ class PersonTest {
   @Test
   @DisplayName("Creating a person with null name throws NullPointerException")
   void creatingPersonWithNullNameThrows() {
-    assertThrows(NullPointerException.class, () -> new Person(null));
+    NullPointerException exception =
+        assertThrows(NullPointerException.class, () -> new Person(null));
+    assertEquals("Name must not be null", exception.getMessage());
   }
 
   @Test
   @DisplayName("Creating a person with blank name throws IllegalArgumentException")
   void creatingPersonWithBlankNameThrows() {
-    assertThrows(IllegalArgumentException.class, () -> new Person("   "));
+    IllegalArgumentException exception =
+        assertThrows(IllegalArgumentException.class, () -> new Person("   "));
+    assertEquals("Name must not be blank", exception.getMessage());
   }
 
   @Test

@@ -2,10 +2,10 @@ package edu.ntnu.idi.bidata.fjelltur.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -26,12 +26,7 @@ import org.junit.jupiter.api.Test;
 class GroupTest {
 
   /** A valid member used by most tests. */
-  private Person member;
-
-  @BeforeEach
-  void setUp() {
-    member = new Person("Nora");
-  }
+  private final Person member = new Person("Nora");
 
   @Test
   @DisplayName("Creating a group with a valid name creates an empty group")
@@ -67,13 +62,17 @@ class GroupTest {
   @Test
   @DisplayName("Creating a group with null name throws NullPointerException")
   void creatingGroupWithNullNameThrows() {
-    assertThrows(NullPointerException.class, () -> new Group(null));
+    NullPointerException exception =
+        assertThrows(NullPointerException.class, () -> new Group(null));
+    assertEquals("Group name must not be null", exception.getMessage());
   }
 
   @Test
   @DisplayName("Creating a group with blank name throws IllegalArgumentException")
   void creatingGroupWithBlankNameThrows() {
-    assertThrows(IllegalArgumentException.class, () -> new Group("   "));
+    IllegalArgumentException exception =
+        assertThrows(IllegalArgumentException.class, () -> new Group("   "));
+    assertEquals("Group name must not be blank", exception.getMessage());
   }
 
   @Test
@@ -81,7 +80,9 @@ class GroupTest {
   void addingNullMemberThrows() {
     Group group = new Group("Fjellgjengen");
 
-    assertThrows(NullPointerException.class, () -> group.addMember(null));
+    NullPointerException exception =
+        assertThrows(NullPointerException.class, () -> group.addMember(null));
+    assertEquals("Member must not be null", exception.getMessage());
   }
 
   @Test
@@ -108,7 +109,8 @@ class GroupTest {
   void memberSetIsUnmodifiable() {
     Group group = new Group("Fjellgjengen");
 
-    assertThrows(UnsupportedOperationException.class,
+    UnsupportedOperationException exception = assertThrows(UnsupportedOperationException.class,
         () -> group.getMembers().add(new Person("Jonas")));
+    assertNotNull(exception);
   }
 }
