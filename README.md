@@ -43,4 +43,4 @@ docs/uml/                 # Generated UML diagrams
 ## Versioning
 
 The project is versioned with git. Release versions are tagged to match the
-version in `pom.xml` (e.g. `v1.0-SNAPSHOT` during development).
+version in `pom.xml` (e.g. `v1.0.0-final` at delivery).
