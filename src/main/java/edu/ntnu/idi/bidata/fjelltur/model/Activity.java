@@ -60,7 +60,7 @@ public class Activity {
   }
 
   /** The person who logged this activity. Fixed after creation. */
-  private Person logger;
+  private final Person logger;
 
   /** The type of the hike, one of the TYPE_ constants of this class. */
   private String type;
@@ -84,7 +84,7 @@ public class Activity {
   private String description;
 
   /** Date and time the activity was registered. Fixed after creation. */
-  private LocalDateTime registeredAt;
+  private final LocalDateTime registeredAt;
 
   /**
    * Whether this activity is private. A private activity is only visible to
@@ -111,11 +111,11 @@ public class Activity {
    */
   public Activity(Person logger, String type, String title, String description,
       LocalDateTime registeredAt) {
-    setLogger(logger);
-    setType(type);
-    setTitle(title);
-    setDescription(description);
-    setRegisteredAt(registeredAt);
+    this.logger = Objects.requireNonNull(logger, "Logger must not be null");
+    this.type = validatedType(type);
+    this.title = validatedTitle(title);
+    this.description = validatedDescription(description);
+    this.registeredAt = Objects.requireNonNull(registeredAt, "Registration time must not be null");
     this.isPrivate = true;
     this.sharedWith = new ArrayList<>();
     this.sharedWithGroups = new ArrayList<>();
@@ -138,12 +138,23 @@ public class Activity {
    * @throws IllegalArgumentException if the type is not an allowed activity type
    */
   public void setType(String type) {
+    this.type = validatedType(type);
+  }
+
+  /**
+   * Validates and normalizes an activity type.
+   *
+   * @param type the type to validate; must be one of the TYPE_ constants
+   * @return the validated type, normalized to the exact constant spelling
+   * @throws NullPointerException     if the type is {@code null}
+   * @throws IllegalArgumentException if the type is not an allowed activity type
+   */
+  private static String validatedType(String type) {
     Objects.requireNonNull(type, "Type must not be null");
     String trimmed = type.trim();
     for (String candidate : ALLOWED_TYPES) {
       if (candidate.equalsIgnoreCase(trimmed)) {
-        this.type = candidate;
-        return;
+        return candidate;
       }
     }
     throw new IllegalArgumentException(
@@ -264,11 +275,23 @@ public class Activity {
    * @throws IllegalArgumentException if the title is blank
    */
   public void setTitle(String title) {
+    this.title = validatedTitle(title);
+  }
+
+  /**
+   * Validates and normalizes a title.
+   *
+   * @param title the title to validate; must not be blank
+   * @return the validated title, trimmed
+   * @throws NullPointerException     if the title is {@code null}
+   * @throws IllegalArgumentException if the title is blank
+   */
+  private static String validatedTitle(String title) {
     Objects.requireNonNull(title, "Title must not be null");
     if (title.isBlank()) {
       throw new IllegalArgumentException("Title must not be blank");
     }
-    this.title = title.trim();
+    return title.trim();
   }
 
   /**
@@ -287,7 +310,18 @@ public class Activity {
    * @throws NullPointerException if the description is {@code null}
    */
   public void setDescription(String description) {
-    this.description = Objects.requireNonNull(description, "Description must not be null");
+    this.description = validatedDescription(description);
+  }
+
+  /**
+   * Validates a description.
+   *
+   * @param description the description to validate; must not be {@code null}
+   * @return the validated description
+   * @throws NullPointerException if the description is {@code null}
+   */
+  private static String validatedDescription(String description) {
+    return Objects.requireNonNull(description, "Description must not be null");
   }
 
   /**
@@ -363,28 +397,5 @@ public class Activity {
     sharedWith.clear();
     sharedWithGroups.clear();
     isPrivate = true;
-  }
-
-  /**
-   * Sets the logger of this activity. Package-private because the logger is
-   * fixed at creation time; used by the constructor to reuse validation.
-   *
-   * @param logger the logger; must not be {@code null}
-   * @throws NullPointerException if the logger is {@code null}
-   */
-  private void setLogger(Person logger) {
-    this.logger = Objects.requireNonNull(logger, "Logger must not be null");
-  }
-
-  /**
-   * Sets the registration time of this activity. Private because the
-   * registration time is fixed at creation time; used by the constructor to
-   * reuse validation.
-   *
-   * @param registeredAt the registration date and time; must not be {@code null}
-   * @throws NullPointerException if the registration time is {@code null}
-   */
-  private void setRegisteredAt(LocalDateTime registeredAt) {
-    this.registeredAt = Objects.requireNonNull(registeredAt, "Registration time must not be null");
   }
 }
