@@ -6,8 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.ntnu.idi.bidata.fjelltur.model.Group;
-import edu.ntnu.idi.bidata.fjelltur.model.Person;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -26,13 +24,8 @@ import org.junit.jupiter.api.Test;
  */
 class GroupRegisterTest {
 
-  /** The register under test. */
-  private GroupRegister register;
-
-  @BeforeEach
-  void setUp() {
-    register = new GroupRegister();
-  }
+  /** The register under test. A new instance is created for each test. */
+  private final GroupRegister register = new GroupRegister();
 
   @Test
   @DisplayName("Adding a group increases the number of groups")
@@ -45,7 +38,7 @@ class GroupRegisterTest {
   @Test
   @DisplayName("Finding a group by name finds the group, ignoring case")
   void findingGroupByNameIgnoresCase() {
-    register.addGroup(new Group("Fjellgjengen"));
+    assertTrue(register.addGroup(new Group("Fjellgjengen")));
 
     assertTrue(register.findGroupByName("fjellgjengen").isPresent());
   }
@@ -54,7 +47,7 @@ class GroupRegisterTest {
   @DisplayName("Removing a registered group returns true and removes it")
   void removingRegisteredGroupRemovesIt() {
     Group group = new Group("Fjellgjengen");
-    register.addGroup(group);
+    assertTrue(register.addGroup(group));
 
     assertTrue(register.removeGroup(group));
     assertEquals(0, register.getNumberOfGroups());
@@ -63,13 +56,15 @@ class GroupRegisterTest {
   @Test
   @DisplayName("Adding a null group throws NullPointerException")
   void addingNullGroupThrows() {
-    assertThrows(NullPointerException.class, () -> register.addGroup(null));
+    NullPointerException exception =
+        assertThrows(NullPointerException.class, () -> register.addGroup(null));
+    assertEquals("Group must not be null", exception.getMessage());
   }
 
   @Test
   @DisplayName("Adding the same group twice returns false and does not duplicate")
   void addingSameGroupTwiceDoesNotDuplicate() {
-    register.addGroup(new Group("Fjellgjengen"));
+    assertTrue(register.addGroup(new Group("Fjellgjengen")));
 
     assertFalse(register.addGroup(new Group("fjellgjengen")));
     assertEquals(1, register.getNumberOfGroups());
@@ -78,13 +73,17 @@ class GroupRegisterTest {
   @Test
   @DisplayName("Finding a group with null name throws NullPointerException")
   void findingGroupWithNullNameThrows() {
-    assertThrows(NullPointerException.class, () -> register.findGroupByName(null));
+    NullPointerException exception =
+        assertThrows(NullPointerException.class, () -> register.findGroupByName(null));
+    assertEquals("Group name must not be null", exception.getMessage());
   }
 
   @Test
   @DisplayName("Finding a group with blank name throws IllegalArgumentException")
   void findingGroupWithBlankNameThrows() {
-    assertThrows(IllegalArgumentException.class, () -> register.findGroupByName("  "));
+    IllegalArgumentException exception =
+        assertThrows(IllegalArgumentException.class, () -> register.findGroupByName("  "));
+    assertEquals("Group name must not be blank", exception.getMessage());
   }
 
   @Test
